@@ -1,15 +1,34 @@
 // ========================================
 // ROYAL CHAI - COMING SOON PAGE SCRIPTS
+// Enhanced with premium features
 // ========================================
 
 // === Initialize on DOM Load ===
 document.addEventListener('DOMContentLoaded', () => {
+    initLoadingScreen();
     initLogo();
     initCountdown();
     initEmailForm();
     initParticles();
     initAnimations();
+    initCursorEffect();
+    initScrollReveal();
 });
+
+// === Loading Screen ===
+function initLoadingScreen() {
+    const loadingScreen = document.getElementById('loadingScreen');
+    
+    // Hide loading screen after 2 seconds
+    setTimeout(() => {
+        loadingScreen.classList.add('hidden');
+        
+        // Remove from DOM after animation
+        setTimeout(() => {
+            loadingScreen.remove();
+        }, 500);
+    }, 2000);
+}
 
 // === Logo Handling ===
 function initLogo() {
@@ -243,6 +262,81 @@ function initAnimations() {
     // Observe elements (if needed for future additions)
     document.querySelectorAll('.content > *').forEach(el => {
         observer.observe(el);
+    });
+}
+
+// === Custom Cursor Effect ===
+function initCursorEffect() {
+    const cursor = document.createElement('div');
+    cursor.className = 'custom-cursor';
+    document.body.appendChild(cursor);
+    
+    const cursorFollower = document.createElement('div');
+    cursorFollower.className = 'cursor-follower';
+    document.body.appendChild(cursorFollower);
+    
+    let mouseX = 0, mouseY = 0;
+    let cursorX = 0, cursorY = 0;
+    let followerX = 0, followerY = 0;
+    
+    document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+    });
+    
+    function animateCursor() {
+        // Smooth cursor movement
+        cursorX += (mouseX - cursorX) * 0.2;
+        cursorY += (mouseY - cursorY) * 0.2;
+        followerX += (mouseX - followerX) * 0.1;
+        followerY += (mouseY - followerY) * 0.1;
+        
+        cursor.style.left = cursorX + 'px';
+        cursor.style.top = cursorY + 'px';
+        cursorFollower.style.left = followerX + 'px';
+        cursorFollower.style.top = followerY + 'px';
+        
+        requestAnimationFrame(animateCursor);
+    }
+    
+    animateCursor();
+    
+    // Add hover effects
+    const interactiveElements = document.querySelectorAll('a, button, input, .feature-card, .countdown-item');
+    interactiveElements.forEach(el => {
+        el.addEventListener('mouseenter', () => {
+            cursor.style.transform = 'translate(-50%, -50%) scale(1.5)';
+            cursorFollower.style.transform = 'translate(-50%, -50%) scale(1.5)';
+        });
+        el.addEventListener('mouseleave', () => {
+            cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+            cursorFollower.style.transform = 'translate(-50%, -50%) scale(1)';
+        });
+    });
+}
+
+// === Scroll Reveal Effect ===
+function initScrollReveal() {
+    const revealElements = document.querySelectorAll('.feature-card, .testimonial-card');
+    
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry, index) => {
+            if (entry.isIntersecting) {
+                setTimeout(() => {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }, index * 100);
+            }
+        });
+    }, {
+        threshold: 0.1
+    });
+    
+    revealElements.forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(30px)';
+        el.style.transition = 'all 0.6s ease';
+        revealObserver.observe(el);
     });
 }
 
